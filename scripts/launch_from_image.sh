@@ -1,19 +1,23 @@
 #!/bin/sh
 set -eu
 
-mkdir -p active_container/.upper active_container/.work active_container/merged
+cd -- "$(dirname -- "$0")"
+cd ..
+
+mkdir -p default_active_container/upper default_active_container/work default_active_container/merged
 
 exec unshare \
   --net --uts --kill-child \
   --ipc --mount --pid --fork \
   --user --map-root-user \
   /usr/bin/sh -eu -c '
-  rootfs="active_container/merged"
+  rootfs="default_active_container/merged"
+  host_busybox="$PWD/scripts/busybox"
 
   mount --make-rprivate /
 
   mount -t overlay overlay \
-  -o "lowerdir=container_image/,upperdir=active_container/.upper,workdir=active_container/.work,userxattr" \
+  -o "lowerdir=default_image/,upperdir=default_active_container/upper,workdir=default_active_container/work,userxattr" \
   "$rootfs"
 
   cd "$rootfs"
@@ -24,7 +28,7 @@ exec unshare \
   pivot_root . .old_root
   cd /
 
-  /busybox umount -l /.old_root
+  "/.old_root$host_busybox" umount -n -i -l /.old_root
   /busybox rmdir /.old_root
 
   export PATH=/usr/bin:/bin
