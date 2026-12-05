@@ -1,6 +1,6 @@
 set -eu
 
-cd "$HOME/Documents/container"
+cd "$PWD/container"
 exec unshare \
   --net --uts --kill-child \
   --ipc --mount --pid --fork \
